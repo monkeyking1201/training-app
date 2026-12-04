@@ -152,11 +152,11 @@ def get_pending_makeup(all_data: list) -> list[tuple]:
     ]
 
 def approve_all_pending(all_data: list) -> int:
-    today_str = date.today().strftime("%Y-%m-%d")
+    """核准所有待審核（今日＋補交一起）"""
     cells = [
         gspread.Cell(i + 2, row_status_idx_1based(row), "已核准")
         for i, row in enumerate(all_data[1:])
-        if len(row) > STATUS_COL and row[2] == today_str and row_status(row) == "待審核"
+        if len(row) > STATUS_COL and row_status(row) == "待審核"
     ]
     if cells:
         get_bonus_ws().update_cells(cells)
