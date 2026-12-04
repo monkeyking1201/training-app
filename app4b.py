@@ -49,7 +49,7 @@ TRAINEE_PLAYERS = ["陳天宸", "楊昕潔"]
 # ── 贊助冠軍經費（獨立贊助商，與訓練獎金分開）────────────────────
 CHAMPION_TAB  = "Champion_DB"
 CHAMPION_ITEMS = {
-    "⚔️ 次一手冠軍": 300,
+    "⚔️ 次一手冠軍": 400,
     "🧩 判斷冠軍":   100,
 }
 CHAMPION_STATUS_OPTIONS = ["🔴 已墊付", "🟡 已報帳", "✅ 已核銷"]
@@ -2174,9 +2174,12 @@ with st.container(border=True):
     with st.expander("➕ 新增一筆冠軍獎金"):
         ci1, ci2 = st.columns(2)
         with ci1:
-            item_label  = st.selectbox("比賽項目", list(CHAMPION_ITEMS.keys()), key="ci_item")
-            item_amount = CHAMPION_ITEMS[item_label]
-            st.caption(f"金額：**${item_amount}**")
+            item_label     = st.selectbox("比賽項目", list(CHAMPION_ITEMS.keys()), key="ci_item")
+            default_amount = CHAMPION_ITEMS[item_label]
+            item_amount    = st.number_input(
+                "金額（元）", min_value=0, step=50,
+                value=default_amount, key="ci_amount",
+            )
         with ci2:
             all_champ_players = sorted(set(players) | set(NEXTMOVE_PLAYERS))
             ci_player = st.selectbox("獲獎選手", all_champ_players, key="ci_player")
