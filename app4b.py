@@ -1849,6 +1849,39 @@ all_data   = load_bonus_data()
 week_dates = get_week_dates(st.session_state.week_offset)
 players    = load_player_list()
 
+# ══════════════════════════════════════════════════════════════════
+# 側欄：常駐一鍵核准
+# ══════════════════════════════════════════════════════════════════
+with st.sidebar:
+    st.markdown("### ✅ 核准中心")
+    _pending_today  = get_pending_today(all_data)
+    _pending_makeup = get_pending_makeup(all_data)
+    _total_pending  = len(_pending_today) + len(_pending_makeup)
+
+    if _total_pending == 0:
+        st.success("今日無待審核 🎉")
+    else:
+        st.markdown(
+            f"<div style='background:#FEF3C7;border-left:3px solid #D97706;"
+            f"padding:8px 12px;border-radius:0 6px 6px 0;font-size:14px;"
+            f"font-weight:700;color:#92400E;margin-bottom:10px;'>"
+            f"⏳ 待核准 {_total_pending} 筆"
+            f"{'（今日 ' + str(len(_pending_today)) + '）' if _pending_today else ''}"
+            f"{'（補交 ' + str(len(_pending_makeup)) + '）' if _pending_makeup else ''}"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        if st.button("✅ 一鍵核准全部", type="primary",
+                     use_container_width=True, key="sidebar_approve_all"):
+            with st.spinner("核准中..."):
+                _count = approve_all_pending(all_data)
+                load_bonus_data.clear()
+            st.success(f"已核准 {_count} 筆！")
+            st.rerun()
+
+    st.divider()
+    st.caption("⬆️ 有待審核時自動出現\n數字即時反映 Google Sheets 狀態")
+
 # ── 頁首 ─────────────────────────────────────────────────────────
 today_str_header = date.today().strftime("%Y 年 %m 月 %d 日")
 st.markdown('<div class="page-brand">新銳隊</div>', unsafe_allow_html=True)
